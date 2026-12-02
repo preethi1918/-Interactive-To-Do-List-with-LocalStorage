@@ -3,10 +3,41 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A clean, responsive To-Do List application with LocalStorage persistence.">
   <title>Task Ledger — To-Do List</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-text">
+        <p class="eyebrow">Daily Productivity</p>
+        <h1>Task Ledger</h1>
+        <p class="app-subtitle">Keep track of your tasks clearly and calmly.</p>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section class="task-controls" aria-labelledby="controls-heading">
+        <h2 id="controls-heading" class="visually-hidden">Add and filter tasks</h2>
+      </section>
+
+      <section class="task-summary" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="visually-hidden">Task summary</h2>
+      </section>
+
+      <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></div>
+
+      <section class="task-board" aria-labelledby="tasks-heading">
+        <h2 id="tasks-heading" class="visually-hidden">Task list</h2>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>Tasks are saved locally in your browser and remain after refresh.</p>
+    </footer>
+  </div>
+
   <script src="js/app.js" defer></script>
 </body>
 </html>
