@@ -326,7 +326,7 @@ function addTask(title) {
 }
 
 /**
- * Toggles the completed status of a task by its ID.
+ * Toggles the completed status of a task by its ID and persists the update.
  * @param {string} taskId
  */
 function toggleTaskCompletion(taskId) {
@@ -337,6 +337,7 @@ function toggleTaskCompletion(taskId) {
   }
 
   targetTask.completed = !targetTask.completed;
+  saveTasksToStorage(state.tasks);
   renderTasks();
   showFeedback(
     targetTask.completed
@@ -450,6 +451,19 @@ function handleTaskFormSubmit(event) {
 }
 
 /**
+ * Keeps task state in sync if LocalStorage changes in another browser tab.
+ * @param {StorageEvent} event
+ */
+function handleStorageSync(event) {
+  if (event.key !== STORAGE_KEY) {
+    return;
+  }
+
+  state.tasks = loadTasksFromStorage();
+  renderTasks();
+}
+
+/**
  * Initializes the application once the DOM is ready.
  */
 function initializeApp() {
@@ -465,6 +479,10 @@ function initializeApp() {
 
   if (elements.clearCompletedBtn) {
     elements.clearCompletedBtn.addEventListener('click', clearCompletedTasks);
+  }
+
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', handleStorageSync);
   }
 
   state.tasks = loadTasksFromStorage();
