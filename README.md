@@ -1,126 +1,96 @@
-# 🌿 Interactive To-Do List
+# Task Ledger — Interactive To-Do List
 
-A simple, clean, and responsive To-Do List web application built using **HTML, CSS, and JavaScript**. This application helps users organize their daily activities by adding tasks, marking them as completed, deleting tasks, and managing their progress.
+A simple, clean, and responsive To-Do List web application built with **HTML5, CSS3, Vanilla JavaScript, and Browser LocalStorage**. Designed around a calm, human-centered Green and Red colour palette, it helps users add, complete, filter, and manage daily tasks without external frameworks or dependencies.
 
-Designed with a minimal Green and Red colour theme to provide a comfortable and user-friendly experience.
+## Features
 
-## ✨ Features
+- **Add Tasks:** Quickly add tasks up to 160 characters from the input form.
+- **Input Validation:** Blocks empty or whitespace-only submissions and over-length tasks with inline error feedback.
+- **Complete & Pending Toggle:** Mark tasks completed or revert them to pending via accessible checkboxes.
+- **Delete & Bulk Clear:** Remove individual tasks or clear all completed tasks in one action.
+- **LocalStorage Persistence:** Automatically saves tasks under `task_ledger_tasks_v1` and restores them after page refreshes or across browser tabs (`storage` event sync).
+- **Task Filters:** Switch seamlessly between **All**, **Pending**, and **Completed** views.
+- **Live Counters & Progress Bar:** Track **Total**, **Pending**, and **Completed** task counts alongside an accessible progress bar (`role="progressbar"`).
+- **Contextual Empty States & Feedback:** Displays helpful empty-state messages for each filter view and clear status feedback banners for every user action.
+- **Responsive & Accessible Layout:** Adapts cleanly across desktop, tablet, and mobile screens (`<= 600px` and `<= 380px`) with keyboard focus indicators and reduced-motion support.
 
-- **Add Tasks:** Easily add new tasks using the input field.
-- **Complete Tasks:** Mark tasks as completed using checkboxes.
-- **Delete Tasks:** Remove unwanted tasks instantly.
-- **LocalStorage:** Automatically save tasks in the browser.
-- **Persistent Data:** Tasks remain available even after refreshing the page.
-- **Task Filters:** View All, Pending, and Completed tasks.
-- **Task Counter:** Track total, completed, and pending tasks.
-- **Responsive Design:** Works on desktop, tablet, and mobile devices.
-- **Input Validation:** Prevent empty task submissions.
-
-## 🛠️ Technologies Used
+## Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| HTML5 | Structure of the application |
-| CSS3 | Styling and responsive design |
-| JavaScript | Interactive functionality |
-| LocalStorage | Persistent task storage |
-| Git & GitHub | Version control and project hosting |
+| HTML5 | Semantic page layout and accessible controls |
+| CSS3 | Custom properties, card layout, subtle transitions, and responsive breakpoints |
+| Vanilla JavaScript | DOM manipulation, input validation, filtering, and error handling |
+| Browser LocalStorage | Persistent client-side storage across refreshes |
+| Git & GitHub | Structured commit history and repository hosting |
 
-## 🎨 Design
+## Colour Palette
 
-The application follows a minimal and natural design approach.
+| Role | Hex |
+|---|---|
+| Primary Green | `#315C45` |
+| Secondary Green | `#527B60` |
+| Action Red | `#B94B4B` |
+| Background | `#F5F6F1` |
+| Card Background | `#FFFFFF` |
+| Main Text | `#29372F` |
+| Secondary Text | `#777F78` |
 
-- Primary Green: `#315C45`
-- Secondary Green: `#527B60`
-- Action Red: `#B94B4B`
-- Background: `#F5F6F1`
-- Card Background: `#FFFFFF`
-
-## 📁 Project Structure
+## Project Structure
 
 ```text
 interactive-todo-list/
 │
 ├── index.html
-├── style.css
-├── script.js
+├── css/
+│   └── styles.css
+├── js/
+│   └── app.js
+├── .gitignore
 └── README.md
 ```
 
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/preethi1918/-Interactive-To-Do-List-with-LocalStorage.git
 ```
 
 ### 2. Navigate to the project folder
 
 ```bash
-cd interactive-todo-list
+cd -Interactive-To-Do-List-with-LocalStorage
 ```
 
 ### 3. Open the project
 
-Open `index.html` in your browser.
+Open `index.html` directly in your browser, or serve the folder locally with any static server (such as the VS Code Live Server extension).
 
-You can also use the Live Server extension in Visual Studio Code.
+## How It Works
 
-## 💻 How It Works
+1. Type a task into the **New Task** input field and click **Add Task** (or press `Enter`).
+2. Empty or whitespace-only inputs trigger an inline validation error without creating blank items.
+3. Check the checkbox next to any task to mark it as **Completed** (or uncheck to return it to **Pending**).
+4. Filter your list using **All**, **Pending**, or **Completed**.
+5. Click **Delete** on an item to remove it, or **Clear Completed** to remove all completed tasks at once.
+6. Refresh or close and reopen the page—your tasks and completion states remain preserved in LocalStorage.
 
-1. Enter a task in the input field.
-2. Click the Add Task button.
-3. Your task appears in the task list.
-4. Click the checkbox to mark it as completed.
-5. Use the delete button to remove a task.
-6. Refresh the browser and your saved tasks will still be available.
+## LocalStorage Details
 
-## 💾 LocalStorage
+Tasks are stored in `window.localStorage` under the key `task_ledger_tasks_v1` as JSON objects with:
+- `id` — unique task identifier
+- `title` — trimmed task text
+- `completed` — boolean completion status
+- `createdAt` — creation timestamp
 
-This project uses the browser's LocalStorage API to store task information.
+Malformed records or unavailable storage are handled gracefully without crashing the UI.
 
-It helps maintain:
-- Task names
-- Task completion status
-- Saved task information after browser refresh
-
-No external database is required.
-
-## 📱 Responsive Design
-
-The interface is designed to provide a consistent experience across different screen sizes, including desktops, tablets, and smartphones.
-
-## 📚 Learning Outcomes
-
-Through this project, I practiced:
-
-- Building web page structures using HTML.
-- Styling responsive interfaces using CSS.
-- Understanding JavaScript DOM manipulation.
-- Handling user interactions and events.
-- Working with browser LocalStorage.
-- Implementing CRUD operations.
-- Managing project versions using Git and GitHub.
-
-## 🔮 Future Improvements
-
-- Add task priority levels.
-- Add due dates and reminders.
-- Add task search functionality.
-- Add dark mode.
-- Add task categories.
-
-## 👩‍💻 Author
+## Author
 
 **Preethi Ravi**
 
 Artificial Intelligence and Data Science Student
 
 GitHub: [preethi1918](https://github.com/preethi1918)
-
----
-
-⭐ If you find this project useful, consider giving it a star!
-
-**Built with dedication and a passion for learning frontend development.**
