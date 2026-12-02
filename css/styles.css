@@ -491,3 +491,92 @@ p {
   font-size: 0.9rem;
   color: var(--color-text-muted);
 }
+
+/* Subtle Hover, Focus, and Transition Effects */
+#task-input,
+.btn,
+.filter-btn,
+.task-item,
+.task-checkbox,
+.task-delete-btn {
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.progress-fill {
+  transition: width 0.25s ease;
+}
+
+#task-input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(49, 92, 69, 0.12);
+}
+
+#task-input.is-invalid:focus {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(185, 75, 75, 0.14);
+}
+
+.btn:focus-visible,
+.filter-btn:focus-visible,
+.task-checkbox:focus-visible,
+.task-delete-btn:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.btn-primary:hover {
+  background-color: var(--color-primary-dark);
+}
+
+.btn-primary:active {
+  background-color: var(--color-primary);
+}
+
+.btn-danger-outline:hover {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.filter-btn:not(.is-active):hover {
+  background-color: var(--color-primary-tint);
+  border-color: var(--color-secondary);
+  color: var(--color-primary);
+}
+
+.task-item:hover {
+  border-color: var(--color-border-strong);
+  box-shadow: 0 3px 10px rgba(41, 55, 47, 0.08);
+}
+
+.task-checkbox:hover {
+  border-color: var(--color-primary);
+}
+
+.task-delete-btn:hover {
+  background-color: var(--color-danger);
+  border-color: var(--color-danger);
+  color: #ffffff;
+}
+
+.task-delete-btn:active {
+  background-color: var(--color-danger-dark);
+  border-color: var(--color-danger-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #task-input,
+  .btn,
+  .filter-btn,
+  .task-item,
+  .task-checkbox,
+  .task-delete-btn,
+  .progress-fill {
+    transition: none;
+  }
+}
