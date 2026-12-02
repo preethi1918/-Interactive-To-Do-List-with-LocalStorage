@@ -258,6 +258,57 @@ function saveTasksToStorage(tasks) {
 }
 
 /**
+ * Validates and normalizes a raw task record loaded from LocalStorage.
+ * @param {unknown} item
+ * @returns {{ id: string, title: string, completed: boolean, createdAt: number } | null}
+ */
+function normalizeStoredTask(item) {
+  if (!item || typeof item !== 'object') {
+    return null;
+  }
+
+  const title = typeof item.title === 'string' ? item.title.trim() : '';
+  if (!title) {
+    return null;
+  }
+
+  return {
+    id: typeof item.id === 'string' && item.id.trim() ? item.id : generateTaskId(),
+    title: title.slice(0, MAX_TASK_LENGTH),
+    completed: Boolean(item.completed),
+    createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now(),
+  };
+}
+
+/**
+ * Loads saved tasks from browser LocalStorage on startup.
+ * @returns {Array<{ id: string, title: string, completed: boolean, createdAt: number }>}
+ */
+function loadTasksFromStorage() {
+  if (!isLocalStorageAvailable()) {
+    return [];
+  }
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      return [];
+    }
+
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) {
+      return [];
+    }
+
+    return parsed.map(normalizeStoredTask).filter(Boolean);
+  } catch (error) {
+    console.error('Failed to load tasks from LocalStorage:', error);
+    showFeedback('Saved tasks could not be read from browser storage.', 'danger');
+    return [];
+  }
+}
+
+/**
  * Adds a new task to the top of the list, saves to storage, and re-renders.
  * @param {string} title
  */
@@ -416,6 +467,7 @@ function initializeApp() {
     elements.clearCompletedBtn.addEventListener('click', clearCompletedTasks);
   }
 
+  state.tasks = loadTasksFromStorage();
   renderTasks();
 }
 
