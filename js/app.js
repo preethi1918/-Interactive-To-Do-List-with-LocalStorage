@@ -45,6 +45,82 @@ function hasRequiredElements() {
 }
 
 /**
+ * Generates a unique identifier for each task.
+ * @returns {string}
+ */
+function generateTaskId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return `task-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/**
+ * Creates a normalized task object.
+ * @param {string} title
+ * @returns {{ id: string, title: string, completed: boolean, createdAt: number }}
+ */
+function createTask(title) {
+  return {
+    id: generateTaskId(),
+    title,
+    completed: false,
+    createdAt: Date.now(),
+  };
+}
+
+/**
+ * Builds the DOM list item element for a given task.
+ * @param {{ id: string, title: string, completed: boolean }} task
+ * @returns {HTMLLIElement}
+ */
+function createTaskElement(task) {
+  const listItem = document.createElement('li');
+  listItem.className = `task-item${task.completed ? ' is-completed' : ''}`;
+  listItem.dataset.taskId = task.id;
+
+  const taskMain = document.createElement('div');
+  taskMain.className = 'task-main';
+
+  const checkboxId = `task-check-${task.id}`;
+  const checkbox = document.createElement('input');
+  checkbox.type = 'checkbox';
+  checkbox.id = checkboxId;
+  checkbox.className = 'task-checkbox';
+  checkbox.checked = task.completed;
+  checkbox.setAttribute('aria-label', `Mark "${task.title}" as ${task.completed ? 'pending' : 'completed'}`);
+
+  const label = document.createElement('label');
+  label.className = 'task-text-label';
+  label.htmlFor = checkboxId;
+
+  const titleSpan = document.createElement('span');
+  titleSpan.className = 'task-title';
+  titleSpan.textContent = task.title;
+
+  const statusBadge = document.createElement('span');
+  statusBadge.className = 'task-status-badge';
+  statusBadge.textContent = task.completed ? 'Completed' : 'Pending';
+
+  label.append(titleSpan, statusBadge);
+  taskMain.append(checkbox, label);
+
+  const actions = document.createElement('div');
+  actions.className = 'task-actions';
+
+  const deleteButton = document.createElement('button');
+  deleteButton.type = 'button';
+  deleteButton.className = 'task-delete-btn';
+  deleteButton.textContent = 'Delete';
+  deleteButton.setAttribute('aria-label', `Delete "${task.title}"`);
+
+  actions.appendChild(deleteButton);
+  listItem.append(taskMain, actions);
+
+  return listItem;
+}
+
+/**
  * Renders the current task list and empty state visibility.
  */
 function renderTasks() {
@@ -53,7 +129,41 @@ function renderTasks() {
   }
 
   elements.taskList.innerHTML = '';
+
+  const fragment = document.createDocumentFragment();
+  state.tasks.forEach((task) => {
+    fragment.appendChild(createTaskElement(task));
+  });
+
+  elements.taskList.appendChild(fragment);
   elements.emptyState.hidden = state.tasks.length > 0;
+}
+
+/**
+ * Adds a new task to the top of the list and re-renders.
+ * @param {string} title
+ */
+function addTask(title) {
+  const newTask = createTask(title);
+  state.tasks.unshift(newTask);
+  renderTasks();
+}
+
+/**
+ * Handles new task form submission.
+ * @param {SubmitEvent} event
+ */
+function handleTaskFormSubmit(event) {
+  event.preventDefault();
+
+  const title = elements.taskInput.value.trim();
+  if (!title) {
+    return;
+  }
+
+  addTask(title);
+  elements.taskForm.reset();
+  elements.taskInput.focus();
 }
 
 /**
@@ -65,6 +175,7 @@ function initializeApp() {
     return;
   }
 
+  elements.taskForm.addEventListener('submit', handleTaskFormSubmit);
   renderTasks();
 }
 
