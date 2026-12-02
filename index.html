@@ -77,6 +77,22 @@
 
       <section class="task-board" aria-labelledby="tasks-heading">
         <h2 id="tasks-heading" class="visually-hidden">Task list</h2>
+        <ul id="task-list" class="task-list" aria-live="polite"></ul>
+
+        <div id="empty-state" class="empty-state">
+          <div class="empty-state-icon" aria-hidden="true">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="2"></rect>
+              <path d="M8 8h8"></path>
+              <path d="M8 12h5"></path>
+              <path d="M8 16l1.5 1.5L12.5 14"></path>
+            </svg>
+          </div>
+          <h3 id="empty-state-title" class="empty-state-title">No tasks yet</h3>
+          <p id="empty-state-message" class="empty-state-message">
+            Add your first task above to get started. Your list is saved automatically in your browser.
+          </p>
+        </div>
       </section>
     </main>
 
