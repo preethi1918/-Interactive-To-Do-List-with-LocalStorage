@@ -137,6 +137,11 @@ function renderTasks() {
 
   elements.taskList.appendChild(fragment);
   elements.emptyState.hidden = state.tasks.length > 0;
+
+  if (elements.clearCompletedBtn) {
+    const hasCompleted = state.tasks.some((task) => task.completed);
+    elements.clearCompletedBtn.hidden = !hasCompleted;
+  }
 }
 
 /**
@@ -164,6 +169,34 @@ function toggleTaskCompletion(taskId) {
 }
 
 /**
+ * Deletes a single task by its ID.
+ * @param {string} taskId
+ */
+function deleteTask(taskId) {
+  const previousCount = state.tasks.length;
+  state.tasks = state.tasks.filter((task) => task.id !== taskId);
+
+  if (state.tasks.length === previousCount) {
+    return;
+  }
+
+  renderTasks();
+}
+
+/**
+ * Removes all tasks marked as completed.
+ */
+function clearCompletedTasks() {
+  const completedCount = state.tasks.filter((task) => task.completed).length;
+  if (completedCount === 0) {
+    return;
+  }
+
+  state.tasks = state.tasks.filter((task) => !task.completed);
+  renderTasks();
+}
+
+/**
  * Handles checkbox toggle events inside the task list.
  * @param {Event} event
  */
@@ -179,6 +212,24 @@ function handleTaskListChange(event) {
   }
 
   toggleTaskCompletion(listItem.dataset.taskId);
+}
+
+/**
+ * Handles delete button clicks inside the task list.
+ * @param {MouseEvent} event
+ */
+function handleTaskListClick(event) {
+  const deleteButton = event.target.closest('.task-delete-btn');
+  if (!deleteButton) {
+    return;
+  }
+
+  const listItem = deleteButton.closest('.task-item');
+  if (!listItem || !listItem.dataset.taskId) {
+    return;
+  }
+
+  deleteTask(listItem.dataset.taskId);
 }
 
 /**
@@ -209,6 +260,12 @@ function initializeApp() {
 
   elements.taskForm.addEventListener('submit', handleTaskFormSubmit);
   elements.taskList.addEventListener('change', handleTaskListChange);
+  elements.taskList.addEventListener('click', handleTaskListClick);
+
+  if (elements.clearCompletedBtn) {
+    elements.clearCompletedBtn.addEventListener('click', clearCompletedTasks);
+  }
+
   renderTasks();
 }
 
