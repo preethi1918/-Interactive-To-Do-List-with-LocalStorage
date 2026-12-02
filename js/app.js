@@ -5,6 +5,7 @@
  * Manages task creation, completion, deletion, filtering, and LocalStorage persistence.
  */
 
+const STORAGE_KEY = 'task_ledger_tasks_v1';
 const MAX_TASK_LENGTH = 160;
 const FEEDBACK_TIMEOUT_MS = 3500;
 
@@ -222,14 +223,55 @@ function clearInputError() {
 }
 
 /**
- * Adds a new task to the top of the list and re-renders.
+ * Checks whether browser LocalStorage is accessible.
+ * @returns {boolean}
+ */
+function isLocalStorageAvailable() {
+  try {
+    const testKey = '__task_ledger_storage_test__';
+    window.localStorage.setItem(testKey, '1');
+    window.localStorage.removeItem(testKey);
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+/**
+ * Serializes and saves tasks to browser LocalStorage.
+ * @param {Array<{ id: string, title: string, completed: boolean, createdAt: number }>} tasks
+ * @returns {boolean}
+ */
+function saveTasksToStorage(tasks) {
+  if (!isLocalStorageAvailable()) {
+    return false;
+  }
+
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    return true;
+  } catch (error) {
+    console.error('Failed to save tasks to LocalStorage:', error);
+    showFeedback('Unable to save tasks to browser storage.', 'danger');
+    return false;
+  }
+}
+
+/**
+ * Adds a new task to the top of the list, saves to storage, and re-renders.
  * @param {string} title
  */
 function addTask(title) {
   const newTask = createTask(title);
   state.tasks.unshift(newTask);
+  const saved = saveTasksToStorage(state.tasks);
   renderTasks();
-  showFeedback(`Added "${newTask.title}".`, 'success');
+  showFeedback(
+    saved
+      ? `Added "${newTask.title}".`
+      : `Added "${newTask.title}" (not saved to browser storage).`,
+    saved ? 'success' : 'info'
+  );
 }
 
 /**
