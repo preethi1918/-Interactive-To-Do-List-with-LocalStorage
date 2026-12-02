@@ -150,6 +150,38 @@ function addTask(title) {
 }
 
 /**
+ * Toggles the completed status of a task by its ID.
+ * @param {string} taskId
+ */
+function toggleTaskCompletion(taskId) {
+  const targetTask = state.tasks.find((task) => task.id === taskId);
+  if (!targetTask) {
+    return;
+  }
+
+  targetTask.completed = !targetTask.completed;
+  renderTasks();
+}
+
+/**
+ * Handles checkbox toggle events inside the task list.
+ * @param {Event} event
+ */
+function handleTaskListChange(event) {
+  const checkbox = event.target.closest('.task-checkbox');
+  if (!checkbox) {
+    return;
+  }
+
+  const listItem = checkbox.closest('.task-item');
+  if (!listItem || !listItem.dataset.taskId) {
+    return;
+  }
+
+  toggleTaskCompletion(listItem.dataset.taskId);
+}
+
+/**
  * Handles new task form submission.
  * @param {SubmitEvent} event
  */
@@ -176,6 +208,7 @@ function initializeApp() {
   }
 
   elements.taskForm.addEventListener('submit', handleTaskFormSubmit);
+  elements.taskList.addEventListener('change', handleTaskListChange);
   renderTasks();
 }
 
