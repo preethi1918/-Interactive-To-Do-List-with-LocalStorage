@@ -348,7 +348,7 @@ function toggleTaskCompletion(taskId) {
 }
 
 /**
- * Deletes a single task by its ID.
+ * Deletes a single task by its ID and persists the updated list.
  * @param {string} taskId
  */
 function deleteTask(taskId) {
@@ -359,12 +359,13 @@ function deleteTask(taskId) {
   }
 
   state.tasks = state.tasks.filter((task) => task.id !== taskId);
+  saveTasksToStorage(state.tasks);
   renderTasks();
   showFeedback(`Deleted "${targetTask.title}".`, 'danger');
 }
 
 /**
- * Removes all tasks marked as completed.
+ * Removes all tasks marked as completed and persists the updated list.
  */
 function clearCompletedTasks() {
   const completedCount = state.tasks.filter((task) => task.completed).length;
@@ -373,6 +374,7 @@ function clearCompletedTasks() {
   }
 
   state.tasks = state.tasks.filter((task) => !task.completed);
+  saveTasksToStorage(state.tasks);
   renderTasks();
   showFeedback(
     `Cleared ${completedCount} completed ${completedCount === 1 ? 'task' : 'tasks'}.`,
