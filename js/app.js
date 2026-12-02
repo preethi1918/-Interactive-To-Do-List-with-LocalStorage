@@ -8,6 +8,7 @@
 const STORAGE_KEY = 'task_ledger_tasks_v1';
 const MAX_TASK_LENGTH = 160;
 const FEEDBACK_TIMEOUT_MS = 3500;
+const VALID_FILTERS = new Set(['all', 'pending', 'completed']);
 
 const state = {
   tasks: [],
@@ -162,22 +163,57 @@ function updateTaskSummary() {
 }
 
 /**
- * Renders the current task list and empty state visibility.
+ * Returns tasks matching the currently selected filter.
+ * @returns {Array<{ id: string, title: string, completed: boolean, createdAt: number }>}
+ */
+function getFilteredTasks() {
+  if (state.filter === 'pending') {
+    return state.tasks.filter((task) => !task.completed);
+  }
+  if (state.filter === 'completed') {
+    return state.tasks.filter((task) => task.completed);
+  }
+  return state.tasks;
+}
+
+/**
+ * Updates the active filter state and filter button UI, then re-renders.
+ * @param {string} nextFilter
+ */
+function setActiveFilter(nextFilter) {
+  if (!VALID_FILTERS.has(nextFilter) || state.filter === nextFilter) {
+    return;
+  }
+
+  state.filter = nextFilter;
+
+  elements.filterButtons.forEach((button) => {
+    const isSelected = button.dataset.filter === nextFilter;
+    button.classList.toggle('is-active', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
+  });
+
+  renderTasks();
+}
+
+/**
+ * Renders the filtered task list and empty state visibility.
  */
 function renderTasks() {
   if (!elements.taskList || !elements.emptyState) {
     return;
   }
 
+  const visibleTasks = getFilteredTasks();
   elements.taskList.innerHTML = '';
 
   const fragment = document.createDocumentFragment();
-  state.tasks.forEach((task) => {
+  visibleTasks.forEach((task) => {
     fragment.appendChild(createTaskElement(task));
   });
 
   elements.taskList.appendChild(fragment);
-  elements.emptyState.hidden = state.tasks.length > 0;
+  elements.emptyState.hidden = visibleTasks.length > 0;
 
   if (elements.clearCompletedBtn) {
     const hasCompleted = state.tasks.some((task) => task.completed);
@@ -517,6 +553,12 @@ function initializeApp() {
   elements.taskInput.addEventListener('input', handleTaskInputChange);
   elements.taskList.addEventListener('change', handleTaskListChange);
   elements.taskList.addEventListener('click', handleTaskListClick);
+
+  elements.filterButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      setActiveFilter(button.dataset.filter || 'all');
+    });
+  });
 
   if (elements.clearCompletedBtn) {
     elements.clearCompletedBtn.addEventListener('click', clearCompletedTasks);
