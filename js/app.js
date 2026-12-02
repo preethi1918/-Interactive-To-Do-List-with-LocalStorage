@@ -125,6 +125,43 @@ function createTaskElement(task) {
 }
 
 /**
+ * Computes summary counts and completion percentage for a task array.
+ * @param {Array<{ completed: boolean }>} tasks
+ * @returns {{ total: number, completed: number, pending: number, percentage: number }}
+ */
+function getTaskStats(tasks) {
+  const total = tasks.length;
+  const completed = tasks.filter((task) => task.completed).length;
+  const pending = total - completed;
+  const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+  return { total, completed, pending, percentage };
+}
+
+/**
+ * Updates the Total, Pending, Completed counters and progress bar.
+ */
+function updateTaskSummary() {
+  const { total, completed, pending, percentage } = getTaskStats(state.tasks);
+
+  if (elements.totalCount) {
+    elements.totalCount.textContent = String(total);
+  }
+  if (elements.pendingCount) {
+    elements.pendingCount.textContent = String(pending);
+  }
+  if (elements.completedCount) {
+    elements.completedCount.textContent = String(completed);
+  }
+  if (elements.progressFill) {
+    elements.progressFill.style.width = `${percentage}%`;
+  }
+  if (elements.progressText) {
+    elements.progressText.textContent = `${percentage}% complete`;
+  }
+}
+
+/**
  * Renders the current task list and empty state visibility.
  */
 function renderTasks() {
@@ -146,6 +183,8 @@ function renderTasks() {
     const hasCompleted = state.tasks.some((task) => task.completed);
     elements.clearCompletedBtn.hidden = !hasCompleted;
   }
+
+  updateTaskSummary();
 }
 
 /**
