@@ -177,6 +177,17 @@ function getFilteredTasks() {
 }
 
 /**
+ * Syncs filter button visual state and aria-pressed attributes with state.filter.
+ */
+function updateFilterButtonsUI() {
+  elements.filterButtons.forEach((button) => {
+    const isSelected = button.dataset.filter === state.filter;
+    button.classList.toggle('is-active', isSelected);
+    button.setAttribute('aria-pressed', String(isSelected));
+  });
+}
+
+/**
  * Updates the active filter state and filter button UI, then re-renders.
  * @param {string} nextFilter
  */
@@ -186,14 +197,64 @@ function setActiveFilter(nextFilter) {
   }
 
   state.filter = nextFilter;
-
-  elements.filterButtons.forEach((button) => {
-    const isSelected = button.dataset.filter === nextFilter;
-    button.classList.toggle('is-active', isSelected);
-    button.setAttribute('aria-pressed', String(isSelected));
-  });
-
+  updateFilterButtonsUI();
   renderTasks();
+}
+
+/**
+ * Returns contextual empty-state copy based on total tasks and active filter.
+ * @returns {{ title: string, message: string }}
+ */
+function getEmptyStateContent() {
+  if (state.tasks.length === 0) {
+    return {
+      title: 'No tasks yet',
+      message:
+        'Add your first task above to get started. Your list is saved automatically in your browser.',
+    };
+  }
+
+  if (state.filter === 'pending') {
+    return {
+      title: 'All caught up',
+      message: 'Every task on your list is completed. Add a new task or switch to All to review.',
+    };
+  }
+
+  if (state.filter === 'completed') {
+    return {
+      title: 'No completed tasks yet',
+      message: 'Check off a pending task to track your completed progress here.',
+    };
+  }
+
+  return {
+    title: 'No matching tasks',
+    message: 'Try switching filters or adding a new task.',
+  };
+}
+
+/**
+ * Updates empty state visibility and contextual messaging.
+ * @param {number} visibleCount
+ */
+function updateEmptyState(visibleCount) {
+  if (!elements.emptyState) {
+    return;
+  }
+
+  elements.emptyState.hidden = visibleCount > 0;
+  if (visibleCount > 0) {
+    return;
+  }
+
+  const { title, message } = getEmptyStateContent();
+  if (elements.emptyStateTitle) {
+    elements.emptyStateTitle.textContent = title;
+  }
+  if (elements.emptyStateMessage) {
+    elements.emptyStateMessage.textContent = message;
+  }
 }
 
 /**
@@ -213,7 +274,7 @@ function renderTasks() {
   });
 
   elements.taskList.appendChild(fragment);
-  elements.emptyState.hidden = visibleTasks.length > 0;
+  updateEmptyState(visibleTasks.length);
 
   if (elements.clearCompletedBtn) {
     const hasCompleted = state.tasks.some((task) => task.completed);
@@ -390,13 +451,26 @@ function loadTasksFromStorage() {
 function addTask(title) {
   const newTask = createTask(title);
   state.tasks.unshift(newTask);
+
+  const switchedFromCompleted = state.filter === 'completed';
+  if (switchedFromCompleted) {
+    state.filter = 'all';
+    updateFilterButtonsUI();
+  }
+
   const saved = saveTasksToStorage(state.tasks);
   renderTasks();
+
+  if (!saved) {
+    showFeedback(`Added "${newTask.title}" (not saved to browser storage).`, 'info');
+    return;
+  }
+
   showFeedback(
-    saved
-      ? `Added "${newTask.title}".`
-      : `Added "${newTask.title}" (not saved to browser storage).`,
-    saved ? 'success' : 'info'
+    switchedFromCompleted
+      ? `Added "${newTask.title}" and switched view to All tasks.`
+      : `Added "${newTask.title}".`,
+    'success'
   );
 }
 
