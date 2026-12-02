@@ -66,7 +66,15 @@
           </div>
         </div>
         <div class="progress-row" aria-label="Completion progress">
-          <div class="progress-track" aria-hidden="true">
+          <div
+            id="progress-track"
+            class="progress-track"
+            role="progressbar"
+            aria-label="Task completion progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
             <div id="progress-fill" class="progress-fill"></div>
           </div>
           <span id="progress-text" class="progress-text">0% complete</span>

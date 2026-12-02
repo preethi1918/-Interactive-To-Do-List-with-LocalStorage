@@ -28,6 +28,7 @@ const elements = {
   totalCount: document.getElementById('total-count'),
   pendingCount: document.getElementById('pending-count'),
   completedCount: document.getElementById('completed-count'),
+  progressTrack: document.getElementById('progress-track'),
   progressFill: document.getElementById('progress-fill'),
   progressText: document.getElementById('progress-text'),
   filterButtons: Array.from(document.querySelectorAll('.filter-btn')),
@@ -153,6 +154,9 @@ function updateTaskSummary() {
   }
   if (elements.completedCount) {
     elements.completedCount.textContent = String(completed);
+  }
+  if (elements.progressTrack) {
+    elements.progressTrack.setAttribute('aria-valuenow', String(percentage));
   }
   if (elements.progressFill) {
     elements.progressFill.style.width = `${percentage}%`;
