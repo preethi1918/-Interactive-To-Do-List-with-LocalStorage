@@ -580,3 +580,102 @@ p {
     transition: none;
   }
 }
+
+/* Responsive Mobile Layout */
+@media (max-width: 600px) {
+  .app-shell {
+    padding: 1.5rem 0.9rem 2rem;
+  }
+
+  .app-header {
+    margin-bottom: 1.15rem;
+    padding-bottom: 0.9rem;
+  }
+
+  .app-header h1 {
+    font-size: 1.65rem;
+  }
+
+  .task-controls,
+  .task-summary,
+  .task-board {
+    padding: 1rem 1.05rem;
+    border-radius: var(--radius-md);
+  }
+
+  .input-group {
+    flex-direction: column;
+  }
+
+  #add-task-btn {
+    width: 100%;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .controls-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-group {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .filter-btn {
+    padding: 0.5rem 0.35rem;
+    text-align: center;
+  }
+
+  #clear-completed-btn {
+    width: 100%;
+  }
+
+  .summary-grid {
+    gap: 0.5rem;
+  }
+
+  .summary-item {
+    padding: 0.65rem 0.6rem;
+  }
+
+  .summary-value {
+    font-size: 1.2rem;
+  }
+
+  .task-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    padding: 0.85rem;
+  }
+
+  .task-actions {
+    justify-content: flex-end;
+  }
+}
+
+@media (max-width: 380px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-item {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .progress-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .progress-text {
+    text-align: left;
+    min-width: 0;
+  }
+}
