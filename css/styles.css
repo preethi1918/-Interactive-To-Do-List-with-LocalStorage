@@ -1,3 +1,49 @@
-/* Stylesheet for the Interactive To-Do List application.
- * Palette, typography, layout, and responsive rules will be added in Phase 2.
- */
+/* ==========================================================================
+   Task Ledger — Interactive To-Do List Stylesheet
+   ========================================================================== */
+
+:root {
+  /* Core Green & Red Palette */
+  --color-primary: #315c45;
+  --color-secondary: #527b60;
+  --color-danger: #b94b4b;
+  --color-bg: #f5f6f1;
+  --color-card: #ffffff;
+  --color-text: #29372f;
+  --color-text-muted: #777f78;
+
+  /* Derived Neutral & Feedback Tones */
+  --color-border: #dce0d7;
+  --color-border-strong: #c5ccc0;
+  --color-surface-subtle: #f0f2eb;
+  --color-primary-tint: #eef3ef;
+  --color-primary-dark: #264836;
+  --color-danger-tint: #fbf2f2;
+  --color-danger-border: #e7c5c5;
+  --color-danger-dark: #9c3b3b;
+
+  /* Elevation & Radii */
+  --shadow-sm: 0 1px 2px rgba(41, 55, 47, 0.05);
+  --shadow-card: 0 2px 10px rgba(41, 55, 47, 0.06);
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
