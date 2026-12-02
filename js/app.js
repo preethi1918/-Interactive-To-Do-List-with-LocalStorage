@@ -5,6 +5,9 @@
  * Manages task creation, completion, deletion, filtering, and LocalStorage persistence.
  */
 
+const MAX_TASK_LENGTH = 160;
+const FEEDBACK_TIMEOUT_MS = 3500;
+
 const state = {
   tasks: [],
   filter: 'all',
@@ -145,6 +148,80 @@ function renderTasks() {
 }
 
 /**
+ * Displays a temporary status banner to give clear action feedback.
+ * @param {string} message
+ * @param {'success' | 'danger' | 'info'} [tone]
+ */
+function showFeedback(message, tone = 'info') {
+  if (!elements.feedbackBanner) {
+    return;
+  }
+
+  if (state.feedbackTimer) {
+    window.clearTimeout(state.feedbackTimer);
+  }
+
+  elements.feedbackBanner.className = `feedback-banner is-${tone}`;
+  elements.feedbackBanner.textContent = message;
+  elements.feedbackBanner.hidden = false;
+
+  state.feedbackTimer = window.setTimeout(() => {
+    elements.feedbackBanner.hidden = true;
+    elements.feedbackBanner.textContent = '';
+    state.feedbackTimer = null;
+  }, FEEDBACK_TIMEOUT_MS);
+}
+
+/**
+ * Validates raw task input before creating a task.
+ * @param {string} rawValue
+ * @returns {{ valid: boolean, value?: string, message?: string }}
+ */
+function validateTaskInput(rawValue) {
+  const trimmed = typeof rawValue === 'string' ? rawValue.trim() : '';
+
+  if (!trimmed) {
+    return {
+      valid: false,
+      message: 'Please enter a task description before adding.',
+    };
+  }
+
+  if (trimmed.length > MAX_TASK_LENGTH) {
+    return {
+      valid: false,
+      message: `Tasks must be ${MAX_TASK_LENGTH} characters or fewer.`,
+    };
+  }
+
+  return {
+    valid: true,
+    value: trimmed,
+  };
+}
+
+/**
+ * Shows an inline validation error on the task input.
+ * @param {string} message
+ */
+function showInputError(message) {
+  elements.taskInput.classList.add('is-invalid');
+  elements.taskInput.setAttribute('aria-invalid', 'true');
+  elements.taskError.textContent = message;
+  elements.taskError.hidden = false;
+}
+
+/**
+ * Clears any active inline validation error on the task input.
+ */
+function clearInputError() {
+  elements.taskInput.classList.remove('is-invalid');
+  elements.taskInput.removeAttribute('aria-invalid');
+  elements.taskError.textContent = '';
+  elements.taskError.hidden = true;
+}
+
+/**
  * Adds a new task to the top of the list and re-renders.
  * @param {string} title
  */
@@ -152,6 +229,7 @@ function addTask(title) {
   const newTask = createTask(title);
   state.tasks.unshift(newTask);
   renderTasks();
+  showFeedback(`Added "${newTask.title}".`, 'success');
 }
 
 /**
@@ -161,11 +239,18 @@ function addTask(title) {
 function toggleTaskCompletion(taskId) {
   const targetTask = state.tasks.find((task) => task.id === taskId);
   if (!targetTask) {
+    showFeedback('Could not find that task to update.', 'danger');
     return;
   }
 
   targetTask.completed = !targetTask.completed;
   renderTasks();
+  showFeedback(
+    targetTask.completed
+      ? `Completed "${targetTask.title}".`
+      : `Marked "${targetTask.title}" as pending.`,
+    targetTask.completed ? 'success' : 'info'
+  );
 }
 
 /**
@@ -173,14 +258,15 @@ function toggleTaskCompletion(taskId) {
  * @param {string} taskId
  */
 function deleteTask(taskId) {
-  const previousCount = state.tasks.length;
-  state.tasks = state.tasks.filter((task) => task.id !== taskId);
-
-  if (state.tasks.length === previousCount) {
+  const targetTask = state.tasks.find((task) => task.id === taskId);
+  if (!targetTask) {
+    showFeedback('Could not find that task to delete.', 'danger');
     return;
   }
 
+  state.tasks = state.tasks.filter((task) => task.id !== taskId);
   renderTasks();
+  showFeedback(`Deleted "${targetTask.title}".`, 'danger');
 }
 
 /**
@@ -194,6 +280,10 @@ function clearCompletedTasks() {
 
   state.tasks = state.tasks.filter((task) => !task.completed);
   renderTasks();
+  showFeedback(
+    `Cleared ${completedCount} completed ${completedCount === 1 ? 'task' : 'tasks'}.`,
+    'danger'
+  );
 }
 
 /**
@@ -233,20 +323,37 @@ function handleTaskListClick(event) {
 }
 
 /**
+ * Handles live input updates to clear stale validation errors.
+ */
+function handleTaskInputChange() {
+  if (!elements.taskError.hidden && elements.taskInput.value.trim().length > 0) {
+    clearInputError();
+  }
+}
+
+/**
  * Handles new task form submission.
  * @param {SubmitEvent} event
  */
 function handleTaskFormSubmit(event) {
   event.preventDefault();
 
-  const title = elements.taskInput.value.trim();
-  if (!title) {
-    return;
-  }
+  try {
+    const validation = validateTaskInput(elements.taskInput.value);
+    if (!validation.valid) {
+      showInputError(validation.message);
+      elements.taskInput.focus();
+      return;
+    }
 
-  addTask(title);
-  elements.taskForm.reset();
-  elements.taskInput.focus();
+    clearInputError();
+    addTask(validation.value);
+    elements.taskForm.reset();
+    elements.taskInput.focus();
+  } catch (error) {
+    console.error('Failed to add task:', error);
+    showFeedback('Something went wrong while adding the task. Please try again.', 'danger');
+  }
 }
 
 /**
@@ -259,6 +366,7 @@ function initializeApp() {
   }
 
   elements.taskForm.addEventListener('submit', handleTaskFormSubmit);
+  elements.taskInput.addEventListener('input', handleTaskInputChange);
   elements.taskList.addEventListener('change', handleTaskListChange);
   elements.taskList.addEventListener('click', handleTaskListClick);
 
