@@ -20,10 +20,57 @@
     <main class="app-main">
       <section class="task-controls" aria-labelledby="controls-heading">
         <h2 id="controls-heading" class="visually-hidden">Add and filter tasks</h2>
+
+        <form id="task-form" class="task-form" novalidate>
+          <label for="task-input" class="input-label">New Task</label>
+          <div class="input-group">
+            <input
+              type="text"
+              id="task-input"
+              name="task"
+              placeholder="Write a task, e.g. Review weekly notes..."
+              maxlength="160"
+              autocomplete="off"
+              required
+              aria-describedby="task-error"
+            >
+            <button type="submit" id="add-task-btn" class="btn btn-primary">Add Task</button>
+          </div>
+          <p id="task-error" class="form-error" role="alert" hidden></p>
+        </form>
+
+        <div class="controls-toolbar">
+          <div class="filter-group" role="group" aria-label="Filter tasks by status">
+            <button type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-btn" data-filter="pending" aria-pressed="false">Pending</button>
+            <button type="button" class="filter-btn" data-filter="completed" aria-pressed="false">Completed</button>
+          </div>
+          <button type="button" id="clear-completed-btn" class="btn btn-danger-outline" hidden>Clear Completed</button>
+        </div>
       </section>
 
       <section class="task-summary" aria-labelledby="summary-heading">
         <h2 id="summary-heading" class="visually-hidden">Task summary</h2>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <span class="summary-label">Total</span>
+            <strong id="total-count" class="summary-value">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Pending</span>
+            <strong id="pending-count" class="summary-value">0</strong>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Completed</span>
+            <strong id="completed-count" class="summary-value">0</strong>
+          </div>
+        </div>
+        <div class="progress-row" aria-label="Completion progress">
+          <div class="progress-track" aria-hidden="true">
+            <div id="progress-fill" class="progress-fill"></div>
+          </div>
+          <span id="progress-text" class="progress-text">0% complete</span>
+        </div>
       </section>
 
       <div id="feedback-banner" class="feedback-banner" role="status" aria-live="polite" hidden></div>
